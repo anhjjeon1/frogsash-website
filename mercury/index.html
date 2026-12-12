@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F172A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="머큐리">
+<title>머큐리 현장관리앱</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  html,body{margin:0;height:100%;background:#EEF2F6;overflow:hidden}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+  #ld{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 16px sans-serif;color:#64748B}
+</style>
+</head>
+<body>
+<div id="ld">불러오는 중…</div>
+<!-- 머큐리 현장관리앱 (구글 앱스 스크립트). 이 쪽은 폰 홈 화면 설치용 껍데기입니다. -->
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbwAgfL0FxVLAEZ-loHYeyVh7ag7yyYyCwxo8MuNqfYJ0Nsg-P_kIFkKRRKQVTlRz5-a_g/exec"
+        allow="camera; microphone; clipboard-write" onload="document.getElementById('ld').style.display='none'"></iframe>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+</script>
+</body>
+</html>
