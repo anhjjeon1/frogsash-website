@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#F4F7F5">
 <meta name="robots" content="noindex,nofollow">
 <title>청개구리AUTO사전점검</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -173,12 +173,124 @@ button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
 #toast{position:fixed;left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);background:rgba(16,24,40,.94);color:#fff;border-radius:12px;padding:11px 16px;font-size:.92rem;font-weight:600;
   z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:92vw;text-align:center;line-height:1.45;white-space:pre-line}
 #toast.show{opacity:1}#toast.err{background:rgba(180,35,24,.96)}
+
+/* ===== v1.1 새 디자인 (2026-12) — 아래 규칙이 위의 옛 모양을 덮어씀 ===== */
+:root{--p:#0E9F6E;--p2:#16B981;--pg:#E8F7EF;--pd:#05603A;--tx:#101828;--ts:#475467;--th:#98A2B3;--bd:#E4E7EC;--fl:#F4F6F8;
+  --grad:linear-gradient(135deg,#19C089 0%,#0E9F6E 55%,#0B8A5F 100%);--glow:0 6px 16px -4px rgba(14,159,110,.45);
+  --sh:0 1px 2px rgba(16,24,40,.04),0 10px 28px -10px rgba(16,24,40,.12)}
+html,body{background:#F4F7F5}
+body{background:radial-gradient(130% 55% at 50% -8%,#DDF4E8 0%,rgba(244,247,245,0) 60%),#F4F7F5}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+
+/* 머리 — 반투명 유리 */
+.hd{background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);box-shadow:0 1px 0 rgba(16,24,40,.06);padding:9px 12px;padding-top:calc(9px + env(safe-area-inset-top,0px))}
+.hd .hb{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--bd);border-radius:999px;padding:6px 12px 6px 10px;font-size:.76rem;color:#344054;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+.hd .hb::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--p);box-shadow:0 0 0 3px rgba(14,159,110,.18);flex:none}
+.hd .hb[data-s="need"]{background:#FFFAEB;border-color:#FEDF89;color:#B54708}.hd .hb[data-s="need"]::before{background:#F79009;box-shadow:0 0 0 3px rgba(247,144,9,.2)}
+.hd .hb[data-s="err"]{background:#FEF3F2;border-color:#FECDCA;color:#B42318}.hd .hb[data-s="err"]::before{background:#F04438;box-shadow:0 0 0 3px rgba(240,68,56,.2)}
+.hd .tt{font-size:1.02rem;font-weight:800;letter-spacing:-.04em}
+.hd .tt i{width:30px;height:30px;border-radius:9px;box-shadow:0 2px 6px rgba(16,24,40,.12)}
+.hd .ver{background:var(--pg);color:var(--pd);border-radius:999px;padding:4px 9px;font-size:.68rem}
+
+/* 카드 */
+.sec{margin:10px;padding:14px;border-radius:22px;border:1px solid rgba(16,24,40,.05);box-shadow:var(--sh)}
+.sec-t{font-size:1rem;font-weight:800;letter-spacing:-.035em;margin-bottom:10px}
+.sec-t .n{width:22px;height:22px;border-radius:8px;background:var(--grad);color:#fff;font-size:.72rem;box-shadow:var(--glow)}
+
+/* ① 주소 — 마이크 */
+.ain{background:var(--fl);border:1px solid var(--bd);border-radius:16px;padding:4px 4px 4px 13px;gap:4px;transition:border-color .15s,box-shadow .15s,background .15s}
+.ain:focus-within{background:#fff;border-color:var(--p);box-shadow:0 0 0 4px rgba(14,159,110,.12)}
+.ain input{font-size:.93rem}
+.ain button{width:40px;height:40px}
+.ain .mic{background:var(--grad);color:#fff;box-shadow:var(--glow);transition:transform .1s}
+.ain .mic:active{transform:scale(.92)}
+.ain .mic svg{width:21px;height:21px}
+.ain .mic.on{background:linear-gradient(135deg,#F97066,#E5342A);box-shadow:none;animation:micRing 1.2s ease-out infinite}
+@keyframes micRing{0%{box-shadow:0 0 0 0 rgba(240,68,56,.5)}100%{box-shadow:0 0 0 14px rgba(240,68,56,0)}}
+.ain .lst{color:var(--ts);border-radius:12px}
+.ain .lst:active{background:#E4E7EC}
+
+/* 위치 단추 */
+.rooms{gap:6px;margin-top:10px}
+.rrow{gap:5px}
+.rrow button{height:42px;border-radius:12px;background:#fff;border:1px solid var(--bd);color:#475467;transition:transform .1s,background .15s}
+.rrow button:active{transform:scale(.95)}
+.rrow button.done{background:#EFF6FF;border-color:#BFDBFE;color:#1D4ED8}
+.rrow button.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:var(--glow)}
+.rrow button em{border:2px solid #fff;box-shadow:0 2px 4px rgba(240,68,56,.3)}
+.lgd{margin-top:8px;font-size:.7rem}
+.lgd i{border-radius:4px}
+
+/* ② 실시간 촬영 */
+.cam{border-radius:18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.cam .off{background:linear-gradient(180deg,#F7FBF9 0%,#EBF6F0 100%);border:1.5px dashed #A6E3C6;border-radius:18px;gap:12px}
+.cam .off .ic{width:72px;height:72px;background:#fff;color:var(--p);box-shadow:0 8px 22px -6px rgba(14,159,110,.35)}
+.cam .off .ic svg{width:32px;height:32px;stroke-width:1.8}
+.cam .off b{font-size:1.08rem;letter-spacing:-.03em}
+.cam .msg span{border-radius:16px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:rgba(16,24,40,.62);font-size:.95rem;padding:9px 16px}
+.cam .msg.warn span{background:rgba(217,45,32,.88)}.cam .msg.ok span{background:rgba(6,118,71,.88)}
+.cam .aim{border-radius:22px;border-width:2.5px}
+.cam .tools button{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:rgba(16,24,40,.45);border:1px solid rgba(255,255,255,.18)}
+.cam .tools button svg{margin:auto}
+.ctl{margin-top:12px}
+.ctl .tg{min-width:98px;min-height:48px;border-radius:14px;background:#fff;border:1px solid var(--bd);font-size:.84rem}
+.ctl .tg.on{background:var(--pg);border-color:#A6E3C6;color:var(--pd)}
+.ctl .shot{width:76px;height:76px;border:4px solid #fff;background:var(--grad);box-shadow:0 0 0 3px #0E9F6E,0 10px 24px -6px rgba(14,159,110,.55);transition:transform .1s}
+.ctl .shot.busy{background:#FDB022;box-shadow:0 0 0 3px #FDB022;border-color:#fff}
+.pair{gap:10px;margin-top:12px}
+.pair figure{border-radius:16px;background:#F8FAFB;border:1.5px dashed #D0D5DD;font-size:.82rem}
+.pair figure .ic{width:40px;height:40px;background:#fff;color:var(--p);box-shadow:0 4px 12px -4px rgba(16,24,40,.15)}
+.pair figure.has{border:0}
+.pair figcaption,.it .ph figcaption{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:rgba(16,24,40,.5);border-radius:999px;padding:2px 9px}
+
+/* ③ 하자 정보 */
+.inp{background:var(--fl);border:1px solid var(--bd);border-radius:16px;transition:border-color .15s,box-shadow .15s}
+.inp:focus-within{background:#fff;border-color:var(--p);box-shadow:0 0 0 4px rgba(14,159,110,.12)}
+.ex button{border-radius:999px;border-color:var(--bd);background:#fff;font-weight:600}
+.ex button:active{background:var(--pg)}
+.cells div{border-radius:12px;background:var(--fl);border:1px solid transparent}
+.cells div.on{background:var(--pg);border-color:#A6E3C6}
+.det{border-radius:16px;background:#FCFCFD;border-color:var(--bd)}
+
+/* ④ 점검 리스트 */
+.it{border-radius:18px;border-color:var(--bd);box-shadow:0 4px 14px -8px rgba(16,24,40,.15)}
+.it .h .lc{border-radius:7px;background:var(--grad);color:#fff}
+.it .tags span{border-radius:999px;background:var(--fl)}
+.it textarea{border-radius:12px}
+.it textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 4px rgba(14,159,110,.12)}
+.it .ac button{border-radius:12px}
+.it .ac .pri{background:var(--grad);box-shadow:var(--glow)}
+
+/* 맨 아래 세 단추 */
+.ba{gap:8px;margin:14px 10px 0}
+.ba button{flex-direction:column;gap:4px;min-height:64px;border-radius:18px;font-size:.82rem;font-weight:800}
+.ba button svg{width:22px;height:22px}
+.ba .rv{background:#fff;color:#3538CD;border:1px solid #C7D7FE}
+.ba .fl{background:#fff;color:#344054;border:1px solid var(--bd)}
+.ba .sv2{background:var(--grad);box-shadow:var(--glow)}
+.ba button:active{transform:scale(.97)}
+.rvb{border-radius:16px}
+.foot{padding:18px 0 6px}
+
+/* 아래에서 올라오는 창 */
+.mo{background:rgba(16,24,40,.38)}
+.mo .box{border-radius:28px 28px 0 0;box-shadow:0 -10px 40px rgba(16,24,40,.18)}
+.mo select,.mo input{border-radius:14px;background:var(--fl)}
+.mo select:focus,.mo input:focus{outline:none;border-color:var(--p);background:#fff;box-shadow:0 0 0 4px rgba(14,159,110,.12)}
+.mo .chips button{border-radius:999px}
+.mo .chips button.on{background:var(--grad)}
+.mo .btn{background:var(--grad);border-radius:16px;box-shadow:var(--glow)}
+.mo .btn.gray{background:var(--fl);box-shadow:none}
+.mo .rows button{border-radius:14px;background:#fff;border:1px solid var(--bd)}
+.mo .rows button.on{border:1.5px solid var(--p);background:var(--pg)}
+#toast{border-radius:16px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:rgba(16,24,40,.85);box-shadow:0 10px 30px -8px rgba(16,24,40,.4)}
+
 </style>
 </head>
 <body>
 <div class="app">
   <header class="hd">
-    <button class="hb" id="cfgBtn" onclick="openCfg()">⚙ 팀 설정</button>
+    <button class="hb" id="cfgBtn" onclick="openCfg()">팀 설정</button>
     <div class="tt"><i></i>청개구리AUTO사전점검</div>
     <span class="ver" id="ver"></span>
   </header>
@@ -186,7 +298,7 @@ button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
   <section class="sec">
     <div class="arow">
       <div class="sec-t"><span class="n">1</span> 주소</div>
-      <div class="ain"><input id="addr" placeholder="🎤 눌러서 말하기 · 적기" autocomplete="off" oninput="addrInput()" onkeydown="if(event.key==='Enter')this.blur()"><button class="mic" id="micA" onclick="voiceAddr()" aria-label="주소 음성 입력">🎤</button><button class="lst" onclick="openJobs()" aria-label="현장 목록">▾</button></div>
+      <div class="ain"><input id="addr" placeholder="말하거나 직접 적기" autocomplete="off" oninput="addrInput()" onkeydown="if(event.key==='Enter')this.blur()"><button class="mic" id="micA" onclick="voiceAddr()" aria-label="주소 음성 입력"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0"/><path d="M12 17v4"/><path d="M8.5 21h7"/></svg></button><button class="lst" onclick="openJobs()" aria-label="현장 목록"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
     </div>
     <div class="rooms" id="rooms"></div>
     <div class="lgd"><span><i style="background:var(--p)"></i>지금 위치</span><span><i style="background:#DBEAFE;box-shadow:inset 0 0 0 1px #93C5FD"></i>점검한 곳</span><span><em>2</em>저장한 하자</span></div>
@@ -201,9 +313,9 @@ button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
       <div class="aim" id="aim"><div class="hold" id="hold"><i></i></div></div>
       <div class="msg" id="msg"><span></span></div>
       <div class="zoom" id="zoomBox">🔍<input type="range" id="zoom" min="1" max="1" step="0.1" value="1" oninput="setZoom(this.value)"></div>
-      <div class="tools" id="tools"><button id="torchBtn" onclick="toggleTorch()" aria-label="손전등" style="display:none">🔦</button></div>
+      <div class="tools" id="tools"><button id="torchBtn" onclick="toggleTorch()" aria-label="손전등" style="display:none"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><path d="M6 6h12"/><path d="M12 12v2"/></svg></button></div>
       <button class="off" id="camOff" onclick="startCam()">
-        <span class="ic">📷</span><b>눌러서 카메라 켜기</b>
+        <span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7.5 6.5H4.5a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><b>눌러서 카메라 켜기</b>
         <small>폰을 하자 쪽으로 향하고 1~2초 멈추면<br>자동으로 찍습니다</small>
       </button>
     </div>
@@ -213,8 +325,8 @@ button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
       <button class="tg" id="powBtn" onclick="cam.on?stopCam():startCam()">카메라<br>켜기</button>
     </div>
     <div class="pair">
-      <figure id="pW"><span class="ic">🖼</span>멀리서 (자동)<figcaption>멀리서</figcaption></figure>
-      <figure id="pC"><span class="ic">🎯</span>가까이 (자동)<figcaption>가까이</figcaption></figure>
+      <figure id="pW"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>멀리서 (자동)<figcaption>멀리서</figcaption></figure>
+      <figure id="pC"><span class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg></span>가까이 (자동)<figcaption>가까이</figcaption></figure>
     </div>
   </section>
 
@@ -232,9 +344,9 @@ button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
   </section>
 
   <div class="ba">
-    <button class="rv" id="bRv" onclick="review()">🤖 AI전체검증</button>
-    <button class="fl" id="bFile" onclick="saveFile()">📂 내파일저장</button>
-    <button class="sv2" id="bAll" onclick="saveAll()">📄 전체저장</button>
+    <button class="rv" id="bRv" onclick="review()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>AI 전체검증</span></button>
+    <button class="fl" id="bFile" onclick="saveFile()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>내 파일 저장</span></button>
+    <button class="sv2" id="bAll" onclick="saveAll()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 13a3.5 3.5 0 0 0 1 6z"/><path d="m9 15 3-3 3 3"/><path d="M12 12v7"/></svg><span>전체 저장</span></button>
   </div>
   <div class="foot">청개구리샤시 · <a href="tel:01023220949">📞 010-2322-0949</a></div>
 </div>
@@ -245,7 +357,7 @@ button{font:inherit;border:0;cursor:pointer;background:none;color:inherit}
 <script>
 'use strict';
 /* ============================================================ 설정 */
-const APP_VER='live-v1.0';
+const APP_VER='live-v1.1';
 const BUILD='20261016n';
 const TEAM_GAS='https://script.google.com/macros/s/AKfycbyIo86UrFvE5W82FdSiZTjwB6N1QOEIjm4DTzhU-lgmd-OiSeYE1ACPRATVd_dOBPBl/exec';
 /* 위치 두 줄 (폰 한 화면에 다 보이도록). 긴 이름은 단추에만 줄여 쓰고, 저장은 팀 앱과 같은 이름으로 한다 */
@@ -357,11 +469,11 @@ function voiceAddr(){
   const before=$('addr').value;
   rec=new SR();rec.lang='ko-KR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;s=s.trim();$('addr').value=s;if(e.results[e.results.length-1].isFinal&&s)addrInput();};
-  rec.onerror=e=>{if(e.error!=='aborted')toast(e.error==='not-allowed'?'마이크 권한을 허용해 주십시오 (주소창 왼쪽 자물쇠 → 마이크)':'말씀을 알아듣지 못했습니다. 🎤를 다시 눌러 주십시오',true,3500);};
+  rec.onerror=e=>{if(e.error!=='aborted')toast(e.error==='not-allowed'?'마이크 권한을 허용해 주십시오 (주소창 왼쪽 자물쇠 → 마이크)':'말씀을 알아듣지 못했습니다. 마이크 단추를 다시 눌러 주십시오',true,3500);};
   rec.onend=()=>{rec=null;$('micA').classList.remove('on');if(!$('addr').value.trim())$('addr').value=before;if(cam.on)msg(idleMsg());};
   try{rec.start();}catch(e){rec=null;return;}
-  $('micA').classList.add('on');$('addr').value='';$('addr').placeholder='🎤 주소를 말씀해 주세요…';
-  setTimeout(()=>{$('addr').placeholder='🎤 눌러서 말하기 · 적기';},6000);
+  $('micA').classList.add('on');$('addr').value='';$('addr').placeholder='듣는 중… 주소를 말씀해 주세요';
+  setTimeout(()=>{$('addr').placeholder='말하거나 직접 적기';},6000);
 }
 function openJobs(){
   const l=jobList();
@@ -389,7 +501,7 @@ function pickRoom(r){room=r;L.set('live_room',room);drawRooms();}
 function drawNote(){$('inp').classList.toggle('has',!!$('note').value);}
 $('ex').innerHTML=NOTE_EX.map(x=>'<button onclick="$(\'note\').value=\''+x+'\';drawNote()">'+x+'</button>').join('');
 let cfgErr='';
-function setCfgBadge(s,e){const b=$('cfgBtn');cfgErr=e||'';const c=cfg();b.dataset.s=c.pin?(s||''):'need';b.textContent=c.pin?(s==='err'?'⚠ 연결 오류':'⚙ '+(c.name||'팀 설정')):'⚙ 팀 설정 필요';}
+function setCfgBadge(s,e){const b=$('cfgBtn');cfgErr=e||'';const c=cfg();b.dataset.s=c.pin?(s||''):'need';b.textContent=c.pin?(s==='err'?'연결 오류':(c.name||'팀 설정')):'팀 설정 필요';}
 function openCfg(){
   const c=cfg();
   openMo('cfg','<h3>⚙ 팀 설정</h3>'+
