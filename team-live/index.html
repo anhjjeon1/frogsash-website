@@ -316,6 +316,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .sec-t .n{width:17px;height:17px;border-radius:6px;background:var(--pg);color:var(--pd);font-size:.64rem;box-shadow:none}
 .sec-t{gap:6px}
 .it .h .lc{width:18px;height:18px;border-radius:6px;background:var(--pg);color:var(--pd);font-size:.64rem}
+/* v1.3.2 — 하자 정보 세 칸·리스트 단추 낮춤, 번호 표시는 예전 크기(22px)로 */
+.cells{gap:6px;margin-top:8px}
+.cells div{padding:4px 6px;font-size:.84rem;line-height:1.4}
+.it .ac button{min-height:32px;font-size:.84rem}
+.it .ac .del{padding:0 14px}
+.sec-t .n{width:22px;height:22px;font-size:.72rem}
+.it .h .lc{width:22px;height:22px;font-size:.72rem}
 </style>
 </head>
 <body>
@@ -388,7 +395,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <script>
 'use strict';
 /* ============================================================ 설정 */
-const APP_VER='live-v1.3.1';
+const APP_VER='live-v1.3.2';
 const BUILD='20261016n';
 const TEAM_GAS='https://script.google.com/macros/s/AKfycbyIo86UrFvE5W82FdSiZTjwB6N1QOEIjm4DTzhU-lgmd-OiSeYE1ACPRATVd_dOBPBl/exec';
 /* 위치 두 줄 (폰 한 화면에 다 보이도록). 긴 이름은 단추에만 줄여 쓰고, 저장은 팀 앱과 같은 이름으로 한다 */
