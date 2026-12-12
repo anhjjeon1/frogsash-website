@@ -299,6 +299,19 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .rooms.need .rsel{border-color:#FEC84B;background-color:#FFFAEB;color:#B54708}
 .lgd{gap:14px}
 .lgd span{gap:5px}
+/* v1.3 — 입력칸 높이 줄임 · 셔터 51→34px */
+.ain{padding:2px 2px 2px 12px;border-radius:12px}
+.ain input{padding:5px 0;font-size:.9rem}
+.ain .lst{width:30px;height:30px}
+.rsel{height:36px;border-radius:12px;font-size:.9rem}
+.rooms{margin-top:8px}
+.inp{padding:2px 2px 2px 12px;border-radius:12px}
+.inp input{padding:5px 0;font-size:.9rem}
+.inp button{width:28px;height:28px}
+.mo select{padding:8px 10px;border-radius:12px}
+.mo input{padding:8px 12px;border-radius:12px}
+.ctl .shot{width:34px;height:34px;border-width:2px;box-shadow:0 0 0 2px #0E9F6E,0 5px 12px -4px rgba(14,159,110,.55)}
+.ctl .shot.busy{box-shadow:0 0 0 2px #FDB022}
 </style>
 </head>
 <body>
@@ -371,7 +384,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <script>
 'use strict';
 /* ============================================================ 설정 */
-const APP_VER='live-v1.2';
+const APP_VER='live-v1.3';
 const BUILD='20261016n';
 const TEAM_GAS='https://script.google.com/macros/s/AKfycbyIo86UrFvE5W82FdSiZTjwB6N1QOEIjm4DTzhU-lgmd-OiSeYE1ACPRATVd_dOBPBl/exec';
 /* 위치 두 줄 (폰 한 화면에 다 보이도록). 긴 이름은 단추에만 줄여 쓰고, 저장은 팀 앱과 같은 이름으로 한다 */
