@@ -362,7 +362,7 @@ function buildPrompt(list){
     '[{"no":1,"defect":true,"label":"짧은 하자명","work":"공종","sub":"세부공종","type":"하자유형","severity":"경미|보통|중대","detail":"하자현상: ... / 판정근거: ... / 시정방법: ... / 비고: ..."}]';
 }
 function rulesC(rooms){
-  return '[창호 판단 규칙]'+NL+
+  return '[창호 판단 규칙] 아래 규칙은 하자가 창호·문·가구의 프레임이나 표면 마감에 있을 때만 씁니다. 전기·타일·설비·벽지 같은 다른 하자에는 쓰지 않고, "마감 방식(랩핑/도장)" 비고도 적지 않습니다.'+NL+
     '- 하자가 창틀·창짝·분합창·터닝도어·방충망 같은 창호(PVC 프레임)에 있으면 공종은 PL창호공사입니다. 도장공사로 분류하지 않습니다.'+NL+
     '- PL창호 프레임·목문·가구의 나뭇결·색상 표면은 대부분 랩핑 필름(시트지)입니다. 표면이 찢기거나 떨어져 바탕이 드러나면 도장 누락·도장 벗겨짐으로 쓰지 않습니다. 유형은 건설사 접수 방식대로 "흠집/찍힘"으로 하고(필름이 떠 있으면 "들뜸"), 하자현상 글에 "랩핑(필름) 벗겨짐"이라고 적습니다.'+NL+
     '- 창짝·창틀 모서리의 45° 맞춤 이음부(연귀)는 PVC를 열로 녹여 붙인 용접부입니다. 연귀선을 따라 대각선으로 금이 가거나, 벌어지거나, 단차가 지거나, 용접 줄(흰 줄)이 거칠게 드러나 있으면 원인은 연귀 용접 불량입니다. 그 자리의 랩핑이 함께 찢겨 있어도 랩핑 벗겨짐이 아니라 용접 불량으로 판정합니다.'+NL+
@@ -428,6 +428,7 @@ function fixCls(r){
   const sv=['경미','보통','중대'].indexOf(r.severity)>=0?r.severity:'보통';
   return {work:w,sub:w?s:'',type:ty,severity:sv,chk};
 }
+const FIN_WORK=/창호|목공|가구|도장|문|금속|^$/;
 function applyRes(x,t){
   const arr=parseAns(t),r=arr&&arr[0];
   if(!r){
@@ -435,7 +436,10 @@ function applyRes(x,t){
     x.state='new';x.err='AI 답을 읽지 못했습니다. 다시 해 주세요';return;
   }
   if(r.defect===false){Object.assign(x,{state:'done',chk:false,nodef:true,work:'',sub:'',type:'',severity:'',label:'하자 안 보임',detail:String(r.detail||'사진에서 하자가 보이지 않는다고 판정했습니다. 다시 가까이 찍어 보세요.')});}
-  else{const c=fixCls(r);Object.assign(x,c,{state:'done',nodef:false,label:String(r.label||''),detail:String(r.detail||'').replace(/ \/ (판정근거|시정방법|비고|심각도):/g,'\n$1:')});}
+  else{const c=fixCls(r);let d=String(r.detail||'').replace(/ \/ (판정근거|시정방법|비고|심각도):/g,'\n$1:');
+    /* 창호·문·가구·도장이 아닌 하자에는 랩핑/도장 비고를 뺀다 */
+    if(!FIN_WORK.test(c.work))d=d.replace(/[ \t]*마감 방식\s*\(?랩핑\s*\/\s*도장\)?[^\n.]*\.?/g,'').replace(/\n비고:[ \t]*(?=\n|$)/g,'').trim();
+    Object.assign(x,c,{state:'done',nodef:false,label:String(r.label||''),detail:d});}
 }
 
 /* ---------- 분류 직접 고치기 ---------- */
