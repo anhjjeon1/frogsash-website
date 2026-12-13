@@ -75,6 +75,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g2);back
 .th{position:relative;flex:0 0 84px;height:84px}
 .th img{width:84px;height:84px;object-fit:cover;border-radius:10px;background:#dde5e0;display:block}
 .th .no{position:absolute;left:4px;top:4px;background:rgba(15,122,61,.92);color:#fff;border-radius:7px;min-width:22px;height:22px;padding:0 5px;font-size:12px;font-weight:800;display:grid;place-items:center}
+.th .mini{position:absolute;right:3px;bottom:3px;width:30px;height:30px;border-radius:6px;border:2px solid #fff;object-fit:cover;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.th .zx{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 5px}
 .it .bd{flex:1;min-width:0}
 .it .t1{display:flex;gap:6px;align-items:center;justify-content:space-between}
 .it .rm{font-weight:800;font-size:15px;letter-spacing:-.3px;display:flex;align-items:center;gap:4px}
@@ -259,12 +261,13 @@ const MARK='[청개구리 셀프점검 질문]';
 let db,items=[];
 function dbOpen(){return new Promise((ok,no)=>{const r=indexedDB.open('frog_selfcheck',1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>{db=r.result;ok();};r.onerror=()=>no(r.error);});}
 function dbAll(){return new Promise(ok=>{const q=db.transaction('items').objectStore('items').getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([]);});}
-function dbPut(it){const o=Object.assign({},it);delete o.url;delete o._chips;db.transaction('items','readwrite').objectStore('items').put(o);}
+function mkUrl(x){x.url=URL.createObjectURL(x.img);x.zurl=x.zoom?URL.createObjectURL(x.zoom):'';}
+function dbPut(it){const o=Object.assign({},it);delete o.url;delete o.zurl;delete o._chips;db.transaction('items','readwrite').objectStore('items').put(o);}
 function dbDel(id){db.transaction('items','readwrite').objectStore('items').delete(id);}
 
 let toastT;
 function toast(t,err,ms){const e=$('toast');e.textContent=t;e.className=(err?'err ':'')+'show';clearTimeout(toastT);toastT=setTimeout(()=>e.className='',ms||2600);}
-function openMo(h){$('moBody').innerHTML=h;$('mo').classList.add('show');}
+function openMo(h){clearTimeout(toastT);$('toast').className='';$('moBody').innerHTML=h;$('mo').classList.add('show');}
 function closeMo(){$('mo').classList.remove('show');}
 
 function saveInfo(){$('room').classList.toggle('ph',!$('room').value);localStorage.setItem('sc_info',JSON.stringify({apt:$('apt').value,room:$('room').value}));}
@@ -289,13 +292,20 @@ function mic(){
 function shoot(g){if(!$('room').value){toast('먼저 위치를 골라 주세요',true);$('room').focus();return;}$(g?'gal':'file').click();}
 function gotPhoto(inp){
   const fs=[...(inp.files||[])];inp.value='';if(!fs.length)return;
-  const room=$('room').value,memo=$('memo').value.trim();let n=0,bad=0;
+  const room=$('room').value,memo=$('memo').value.trim(),cam=inp.id==='file';let n=0,bad=0;
+  const jpg=c=>new Promise(r=>c.toBlob(r,'image/jpeg',0.85));
   const one=f=>new Promise(ok=>{
     const im=new Image(),u=URL.createObjectURL(f);
     im.onload=()=>{
       const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
-      c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-      c.toBlob(b=>{const id=Date.now()+n;const it={id,room,memo,img:b,state:'new',t:id};it.url=URL.createObjectURL(b);items.push(it);dbPut(it);n++;ok();},'image/jpeg',0.85);
+      c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      let z=null;
+      if(cam){/* 가운데 1/3 (가로·세로) = 3배 확대. 원본 해상도에서 잘라 선명하게 */
+        const W=im.naturalWidth,H=im.naturalHeight,sw=W/3,sh=H/3,kz=Math.min(1,1600/Math.max(sw,sh));
+        z=document.createElement('canvas');z.width=Math.round(sw*kz);z.height=Math.round(sh*kz);z.getContext('2d').drawImage(im,W/3,H/3,sw,sh,0,0,z.width,z.height);
+      }
+      URL.revokeObjectURL(u);
+      Promise.all([jpg(c),z?jpg(z):null]).then(([b,zb])=>{const id=Date.now()+n;const it={id,room,memo,img:b,zoom:zb||null,state:'new',t:id};mkUrl(it);items.push(it);dbPut(it);n++;ok();});
     };
     im.onerror=()=>{URL.revokeObjectURL(u);bad++;ok();};
     im.src=u;
@@ -314,7 +324,7 @@ function resetAll(){
     '<button class="btn" style="background:var(--red);box-shadow:none" onclick="doReset()">모두 지우기</button><button class="btn gray mt" onclick="closeMo()">취소</button>');
 }
 function doReset(){
-  items.forEach(x=>{dbDel(x.id);try{URL.revokeObjectURL(x.url);}catch(e){}});items=[];
+  items.forEach(x=>{dbDel(x.id);try{URL.revokeObjectURL(x.url);x.zurl&&URL.revokeObjectURL(x.zurl);}catch(e){}});items=[];
   $('apt').value='';$('memo').value='';$('room').value='';saveInfo();loadInfo();tab='all';
   closeMo();render();scrollTo(0,0);toast('모두 지웠습니다');
 }
@@ -322,16 +332,17 @@ function doReset(){
 /* ---------- 제미나이에 보낼 질문문 ---------- */
 function typeOpts(w,s){const l=((WM[w]||{})[s]||[]).slice();return l.length?l:TYPES.split(',');}
 function buildPrompt(list){
-  const n=list.length,rooms=[...new Set(list.map(x=>x.room))];
-  return MARK+NL+'당신은 아파트 입주 전 사전점검 하자진단 전문가입니다. 입주 예정자가 찍은 하자 사진 '+n+'장을 판정해 주세요.'+NL+
-    (n>1?'사진은 첨부 순서대로 1번부터 '+n+'번입니다(파일 이름 하자1~하자'+n+'). 사진마다 따로 판단하고 다른 사진 내용을 섞지 않습니다.'+NL:'')+
-    list.map((x,i)=>'[사진 '+(i+1)+'] 위치: '+x.room+(x.memo?' / 입주자 메모: '+x.memo:'')).join(NL)+NL+
-    '[할 일] 사진마다 가장 뚜렷한 하자 한 가지를 골라 공종·세부공종·하자유형·심각도·소견을 씁니다. 하자가 보이지 않으면 defect를 false로 합니다.'+NL+
+  const n=list.length,rooms=[...new Set(list.map(x=>x.room))],nf=list.reduce((s,x)=>s+(x.zoom?2:1),0);
+  return MARK+NL+'당신은 아파트 입주 전 사전점검 하자진단 전문가입니다. 입주 예정자가 찍은 하자 '+n+'건(사진 '+nf+'장)을 판정해 주세요.'+NL+
+    '첨부 파일 이름이 하자 번호입니다. "하자3_전체"는 3번 하자의 전체 사진, "하자3_확대"는 같은 사진의 가운데를 3배 확대한 사진입니다. 전체 사진으로 위치·부재를, 확대 사진으로 하자 모양을 봅니다.'+NL+
+    (n>1?'하자마다 따로 판단하고 다른 하자의 사진 내용을 섞지 않습니다.'+NL:'')+
+    list.map((x,i)=>'[하자 '+(i+1)+'] 위치: '+x.room+' / 사진: 하자'+(i+1)+'_전체'+(x.zoom?', 하자'+(i+1)+'_확대':'')+(x.memo?' / 입주자 메모: '+x.memo:'')).join(NL)+NL+
+    '[할 일] 하자 번호마다 가장 뚜렷한 하자 한 가지를 골라 공종·세부공종·하자유형·심각도·소견을 씁니다. 하자가 보이지 않으면 defect를 false로 합니다.'+NL+
     '[공종·세부공종 — 반드시 이 이름 중에서 고릅니다] '+Object.keys(WM).map(w=>w+'('+Object.keys(WM[w]).join(',')+')').join('; ')+NL+
     '[하자유형 — 반드시 이 중에서 고릅니다] '+TYPES+NL+
     rulesC(rooms)+
     '[판정기준] 국토부 「공동주택 하자의 조사, 보수비용 산정 및 하자판정기준」을 따릅니다. 조·항 번호는 적지 않습니다. 측정하지 않은 수치는 지어내지 않습니다. 문장은 ~합니다로 끝냅니다. 심각도: 경미(미관), 보통(기능 저하), 중대(안전·누수·구조).'+NL+
-    '[답하는 방법] 설명 없이 아래 JSON 하나만 답합니다. 사진 수와 같은 길이의 배열입니다.'+NL+
+    '[답하는 방법] 설명 없이 아래 JSON 하나만 답합니다. 하자 건수('+n+'건)와 같은 길이의 배열이고, no는 하자 번호입니다.'+NL+
     '[{"no":1,"defect":true,"label":"짧은 하자명","work":"공종","sub":"세부공종","type":"하자유형","severity":"경미|보통|중대","detail":"하자현상: ... / 판정근거: ... / 시정방법: ... / 비고: ..."}]'+NL+
     '답 끝에 "복사" 단추를 눌러 앱으로 돌아가 [결과 가져오기]를 누르면 됩니다.';
 }
@@ -349,15 +360,28 @@ function rulesC(rooms){
 }
 
 /* ---------- 제미나이로 보내기 (폰 공유 창) ---------- */
-function shareOne(id){const it=items.find(x=>x.id===id);if(it)shareList([it]);}
+function shareOne(id){const it=items.find(x=>x.id===id);if(it)guide([it]);}
+let pend=null;
+function guide(list){
+  if(localStorage.getItem('sc_guided')==='1'||!(navigator.canShare)){shareList(list);return;}
+  pend=list;
+  openMo('<h3>공유 창에서 <span style="color:var(--g)">Gemini</span>를 고르세요</h3><ol>'+
+    '<li>다음 화면 아래쪽 <b>앱 줄을 왼쪽으로 밀면</b> <b>Gemini</b>가 있습니다. (카카오톡·Gmail 아님)</li>'+
+    '<li>Gemini에 사진과 질문 글이 들어가면 <b>보내기</b>를 누릅니다. 글이 없으면 입력칸을 길게 눌러 <b>붙여넣기</b> 합니다.</li>'+
+    '<li>답이 나오면 답 아래 <b>복사</b> → 이 앱으로 돌아와 <b>[결과 가져오기]</b>.</li></ol>'+
+    '<div class="sm">Gemini가 목록에 없으면 Play 스토어에서 <b>Google Gemini</b> 앱을 설치해 주세요. 무료입니다.</div>'+
+    '<button class="btn" onclick="goShare()">공유 창 열기</button>'+
+    '<label style="display:flex;gap:6px;align-items:center;justify-content:center;font-size:13px;color:var(--mu);margin-top:10px"><input type="checkbox" id="noG" style="width:18px;height:18px;appearance:auto;-webkit-appearance:checkbox;padding:0"> 다음부터 이 안내 보지 않기</label>');
+}
+function goShare(){if($('noG')&&$('noG').checked)localStorage.setItem('sc_guided','1');const l=pend;pend=null;closeMo();if(l)shareList(l);}
 function shareBatch(){
-  const l=items.filter(x=>x.state==='new').slice(0,10);
+  const l=[];let c=0;for(const x of items.filter(x=>x.state==='new')){const k=x.zoom?2:1;if(c+k>10)break;l.push(x);c+=k;}
   if(!l.length){toast('분석 전 사진이 없습니다',true);return;}
-  shareList(l);
+  guide(l);
 }
 function shareList(list){
   const prompt=buildPrompt(list);
-  const files=list.map((x,i)=>new File([x.img],'하자'+(i+1)+'.jpg',{type:'image/jpeg'}));
+  const files=[];list.forEach((x,i)=>{files.push(new File([x.img],'하자'+(i+1)+'_전체.jpg',{type:'image/jpeg'}));if(x.zoom)files.push(new File([x.zoom],'하자'+(i+1)+'_확대.jpg',{type:'image/jpeg'}));});
   try{navigator.clipboard&&navigator.clipboard.writeText(prompt).catch(()=>{});}catch(e){}
   const batch=Date.now();
   const mark=()=>{list.forEach((x,i)=>{x.state='wait';x.batch=batch;x.ord=i+1;dbPut(x);});render();};
@@ -368,8 +392,8 @@ function shareList(list){
 }
 function noShare(list,prompt){
   openMo('<h3>제미나이로 직접 보내기</h3><p>이 기기는 사진 공유 창을 열 수 없습니다. 아래 순서로 해 주세요.</p><ol>'+
-    '<li>제미나이를 엽니다(앱 또는 gemini.google.com).</li><li>아래 사진 '+list.length+'장을 저장해 순서대로 올립니다.</li><li>질문문을 붙여 넣고 보냅니다. (이미 복사돼 있습니다)</li><li>답을 복사해 와서 [결과 가져오기]를 누릅니다.</li></ol>'+
-    list.map((x,i)=>'<a class="btn gray mt" download="하자'+(i+1)+'.jpg" href="'+x.url+'">하자'+(i+1)+'.jpg 저장</a>').join('')+
+    '<li>제미나이를 엽니다(앱 또는 gemini.google.com).</li><li>아래 사진을 저장해 모두 올립니다.</li><li>질문문을 붙여 넣고 보냅니다. (이미 복사돼 있습니다)</li><li>답을 복사해 와서 [결과 가져오기]를 누릅니다.</li></ol>'+
+    list.map((x,i)=>'<a class="btn gray mt" download="하자'+(i+1)+'_전체.jpg" href="'+x.url+'">하자'+(i+1)+'_전체.jpg 저장</a>'+(x.zurl?'<a class="btn gray mt" download="하자'+(i+1)+'_확대.jpg" href="'+x.zurl+'">하자'+(i+1)+'_확대.jpg 저장</a>':'')).join('')+
     '<textarea class="mt" rows="5" readonly onclick="this.select()">'+esc(prompt)+'</textarea><button class="btn mt" onclick="closeMo()">닫기</button>');
 }
 
@@ -462,7 +486,8 @@ function render(){
   $('tabs').style.display=n?'':'none';
   $('tabs').innerHTML=[['all','전체',n],['todo','분석 전',nNew+nWait],['done','완료',nDone]].map(a=>'<button class="'+(tab===a[0]?'on':'')+'" onclick="setTab(\''+a[0]+'\')">'+a[1]+' '+a[2]+'</button>').join('');
   $('batchB').style.display=nNew>1?'':'none';
-  $('batchB').innerHTML=IC.spark+'분석 전 '+Math.min(nNew,10)+'장 한꺼번에 제미나이로';
+  let bn=0,bc=0;for(const x of items.filter(x=>x.state==='new')){const k=x.zoom?2:1;if(bc+k>10)break;bn++;bc+=k;}
+  $('batchB').innerHTML=IC.spark+'분석 전 '+bn+'건 한꺼번에 제미나이로';
   if(!n){$('list').innerHTML='';return;}
   const show=items.map((x,i)=>[x,i]).filter(([x])=>tab==='all'||(tab==='todo'?x.state!=='done':x.state==='done'));
   if(!show.length){$('list').innerHTML='<div class="empty">이 목록에는 하자가 없습니다</div>';return;}
@@ -488,7 +513,7 @@ function render(){
     }else{
       ac='<button class="p" onclick="shareOne('+x.id+')">'+IC.spark+'제미나이로 분석</button>';
     }
-    return '<div class="it s-'+grp(x)+'"><div class="th"><img src="'+x.url+'" alt=""><span class="no">'+(i+1)+'</span></div><div class="bd">'+
+    return '<div class="it s-'+grp(x)+'"><div class="th"><img src="'+(x.zurl||x.url)+'" alt="">'+(x.zurl?'<img class="mini" src="'+x.url+'" alt=""><span class="zx">3배</span>':'')+'<span class="no">'+(i+1)+'</span></div><div class="bd">'+
       '<div class="t1"><span class="rm">'+IC.pin+esc(x.room)+'</span>'+stTag(x)+'</div>'+
       (x.label&&x.state==='done'&&!x.nodef?'<div class="lb">'+esc(x.label)+'</div>':'')+
       (x.memo?'<div class="memo">'+IC.memo+esc(x.memo)+'</div>':'')+(x.state==='done'&&!x.nodef?x._chips:'')+(x.state==='done'?'':body)+'</div>'+
@@ -514,7 +539,7 @@ function openRep(){
     '<div class="meta">'+esc($('apt').value||'단지 · 동 · 호 미입력')+' · '+ds+'</div>'+
     '<div class="sum">'+[[items.length,'하자'],[done.length,'판정 완료'],[win,'창호 하자'],[big,'중대']].map(a=>'<div><b>'+a[0]+'</b>'+a[1]+'</div>').join('')+'</div>'+
     '<table><tr><th style="width:26px">#</th><th>위치 · 사진</th><th>분류</th><th>소견</th></tr>'+
-    items.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.room)+'<img src="'+x.url+'">'+(x.memo?'메모: '+esc(x.memo):'')+'</td><td>'+
+    items.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.room)+'<img src="'+x.url+'">'+(x.zurl?'<img src="'+x.zurl+'"><span style="font-size:11px;color:var(--mu)">가운데 3배 확대</span><br>':'')+(x.memo?'메모: '+esc(x.memo):'')+'</td><td>'+
       (x.state==='done'?(x.nodef?'하자 안 보임':([x.work,x.sub,x.type].filter(Boolean).map(esc).join('<br>')||'확인 필요')+(x.severity?'<br>심각도: '+x.severity:'')):'분석 전')+'</td><td class="det">'+esc(x.state==='done'?x.detail:'')+'</td></tr>').join('')+
     '</table><div class="note">AI(제미나이) 판정은 참고용이며 공식 하자 판정이 아닙니다. 하자 접수 전 현장에서 다시 확인해 주세요.</div>'+
     '<div class="cta">'+(win?'창호 하자 <b>'+win+'건</b>이 있습니다. ':'')+'창호(샤시) 하자는 <b>청개구리샤시</b>가 무료로 상담해 드립니다. <b>☎ 010-2322-0949</b></div>';
@@ -524,7 +549,7 @@ function closeRep(){document.body.classList.remove('repmode');}
 
 /* ---------- 시작 ---------- */
 loadInfo();
-dbOpen().then(dbAll).then(l=>{items=l.sort((a,b)=>a.t-b.t);items.forEach(x=>x.url=URL.createObjectURL(x.img));render();}).catch(()=>{render();toast('이 브라우저는 사진 저장을 지원하지 않습니다',true);});
+dbOpen().then(dbAll).then(l=>{items=l.sort((a,b)=>a.t-b.t);items.forEach(mkUrl);render();}).catch(()=>{render();toast('이 브라우저는 사진 저장을 지원하지 않습니다',true);});
 </script>
 </body>
 </html>
