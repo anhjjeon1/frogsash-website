@@ -9,7 +9,7 @@
 <style>
 :root{--g:#0f7a3d;--g2:#16a34a;--gl:#e8f5ed;--grad:linear-gradient(135deg,#0b6b34 0%,#16a34a 100%);--bg:#f2f5f3;--card:#fff;--line:#e1e8e4;--tx:#15231b;--mu:#6b7a72;--mu2:#9aa8a0;--red:#dc2626;--redl:#fdecec;--amb:#d97706;--ambl:#fff4e0;--blu:#2563eb;--blul:#eaf1ff;--sh:0 1px 2px rgba(16,40,26,.06),0 4px 14px rgba(16,40,26,.05)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.45;padding-bottom:86px;-webkit-font-smoothing:antialiased}
+body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.45;padding-bottom:70px;-webkit-font-smoothing:antialiased}
 svg{flex:none}
 /* 머리 */
 header{background:var(--grad);color:#fff;padding:14px 12px 12px;border-radius:0 0 20px 20px;box-shadow:0 6px 18px rgba(11,107,52,.25)}
@@ -120,7 +120,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g2);back
 .call em{margin-left:auto;font-style:normal;font-weight:800;color:var(--g);font-size:15px;white-space:nowrap}
 /* 아래 막대 */
 .bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;gap:7px;z-index:5}
-.bar .btn{height:48px}
+.bar .btn{height:38px;border-radius:12px;font-size:15px}
 .bar .btn.gray{flex:0 0 34%}
 #toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#15231b;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;opacity:0;transition:.25s;z-index:30;max-width:92vw;width:max-content;text-align:center;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}#toast.err{background:var(--red)}
@@ -173,7 +173,7 @@ body.repmode #rep{display:block}
 <div class="steps" id="steps"><div>① 사진 찍기</div><div>② AI 자동 판정</div><div>③ 보고서</div></div>
 
 <div class="sec">
-  <h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 21V5.5L12 2l8 3.5V21h-6v-5h-4v5zm4-11h2V8H8zm6 0h2V8h-2zm-6 4h2v-2H8zm6 0h2v-2h-2z"/></svg></span>점검 정보</h2>
+  <h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 21V5.5L12 2l8 3.5V21h-6v-5h-4v5zm4-11h2V8H8zm6 0h2V8h-2zm-6 4h2v-2H8zm6 0h2v-2h-2z"/></svg></span>주소 입력</h2>
   <div class="fld"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><input id="apt" placeholder="단지명 · 동 · 호 (보고서에만 쓰입니다)" oninput="saveInfo()"></div>
 </div>
 
