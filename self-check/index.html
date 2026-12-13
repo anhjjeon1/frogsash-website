@@ -59,6 +59,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g2);back
 .btn.big{height:54px;font-size:16px;border-radius:15px}
 .btn svg{width:21px;height:21px;fill:currentColor}
 .mt{margin-top:8px}
+.shots .btn{flex:1}.shots .gal{flex:0 0 38%;border-width:1.5px;font-size:15px}
 .hint{font-size:12px;color:var(--mu);margin-top:7px;display:flex;gap:5px;align-items:flex-start}
 .hint svg{width:14px;height:14px;fill:var(--mu2);margin-top:2px}
 /* 목록 거르기 */
@@ -177,9 +178,13 @@ body.repmode #rep{display:block}
     <div class="fld" style="flex:1"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3zm3 4v2h10V8zm0 4v2h7v-2z"/></svg><input id="memo" placeholder="메모 (선택) 예: 문이 잘 안 닫혀요"></div>
     <button class="mic" id="micB" onclick="mic()" aria-label="말로 입력"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a.9.9 0 0 1 1.8 0 4.7 4.7 0 0 0 9.4 0 .9.9 0 0 1 1.8 0 6.5 6.5 0 0 1-5.6 6.43V20h2.6a.9.9 0 0 1 0 1.8H8.5a.9.9 0 0 1 0-1.8h2.6v-2.57A6.5 6.5 0 0 1 5.5 11z"/></svg></button>
   </div>
-  <button class="btn big mt" onclick="shoot()"><svg viewBox="0 0 24 24"><path d="M9 3.5h6l1.6 2.2H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7.7a2 2 0 0 1 2-2h3.4zM12 8.3a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2zm0 1.8a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z"/></svg>사진 찍기</button>
+  <div class="row mt shots">
+    <button class="btn big" onclick="shoot()"><svg viewBox="0 0 24 24"><path d="M9 3.5h6l1.6 2.2H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7.7a2 2 0 0 1 2-2h3.4zM12 8.3a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2zm0 1.8a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6z"/></svg>사진 찍기</button>
+    <button class="btn big line gal" onclick="shoot(1)"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 12.5h16l-5-6.5-3.8 4.9-2.7-3.2zM8 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>갤러리</button>
+  </div>
   <input type="file" id="file" accept="image/*" capture="environment" hidden onchange="gotPhoto(this)">
-  <div class="hint"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>하자가 가운데에 크게 나오게 찍어 주세요. 사진은 이 폰에만 저장됩니다.</div>
+  <input type="file" id="gal" accept="image/*" multiple hidden onchange="gotPhoto(this)">
+  <div class="hint"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>하자가 가운데에 크게 나오게 찍어 주세요. 갤러리는 여러 장을 한 번에 고를 수 있습니다.</div>
 </div>
 
 <div class="sec">
@@ -278,21 +283,26 @@ function mic(){
 }
 
 /* ---------- 사진 찍기 ---------- */
-function shoot(){if(!$('room').value){toast('먼저 위치를 골라 주세요',true);$('room').focus();return;}$('file').click();}
+function shoot(g){if(!$('room').value){toast('먼저 위치를 골라 주세요',true);$('room').focus();return;}$(g?'gal':'file').click();}
 function gotPhoto(inp){
-  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
-  const im=new Image(),u=URL.createObjectURL(f);
-  im.onload=()=>{
-    const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
-    c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    c.toBlob(b=>{
-      const it={id:Date.now(),room:$('room').value,memo:$('memo').value.trim(),img:b,state:'new',t:Date.now()};
-      it.url=URL.createObjectURL(b);items.push(it);dbPut(it);$('memo').value='';render();
-      toast('저장했습니다. [제미나이로 분석]을 누르세요');
-    },'image/jpeg',0.85);
-  };
-  im.onerror=()=>{toast('사진을 읽지 못했습니다',true);};
-  im.src=u;
+  const fs=[...(inp.files||[])];inp.value='';if(!fs.length)return;
+  const room=$('room').value,memo=$('memo').value.trim();let n=0,bad=0;
+  const one=f=>new Promise(ok=>{
+    const im=new Image(),u=URL.createObjectURL(f);
+    im.onload=()=>{
+      const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+      c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      c.toBlob(b=>{const id=Date.now()+n;const it={id,room,memo,img:b,state:'new',t:id};it.url=URL.createObjectURL(b);items.push(it);dbPut(it);n++;ok();},'image/jpeg',0.85);
+    };
+    im.onerror=()=>{URL.revokeObjectURL(u);bad++;ok();};
+    im.src=u;
+  });
+  (async()=>{for(const f of fs.slice(0,20))await one(f);
+    $('memo').value='';render();
+    if(n)toast((n>1?n+'장을 ':'')+'저장했습니다. [제미나이로 분석]을 누르세요');
+    if(bad)toast('사진 '+bad+'장을 읽지 못했습니다',true);
+    if(fs.length>20)toast('한 번에 20장까지만 불러옵니다',true);
+  })();
 }
 
 /* ---------- 제미나이에 보낼 질문문 ---------- */
