@@ -331,6 +331,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .hd{padding-left:6px;padding-right:6px}
 .it .b{padding:10px 8px 10px}
 .mo .box{padding-left:12px;padding-right:12px}
+/* v1.3.5 — 위치 칸 안 오른쪽 짧은 설명 */
+.rooms{position:relative}
+.rsel{padding-right:118px}
+.rhint{position:absolute;right:36px;top:50%;transform:translateY(-50%);font-size:.72rem;font-weight:600;color:var(--th);pointer-events:none;white-space:nowrap}
+.rooms.need .rhint{color:#D9A23B}
 </style>
 </head>
 <body>
@@ -347,7 +352,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
       <div class="ain"><input id="addr" placeholder="말하거나 직접 적기" autocomplete="off" oninput="addrInput()" onkeydown="if(event.key==='Enter')this.blur()"><button class="mic" id="micA" onclick="voiceAddr()" aria-label="주소 음성 입력"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0"/><path d="M12 17v4"/><path d="M8.5 21h7"/></svg></button><button class="lst" onclick="openJobs()" aria-label="현장 목록"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
     </div>
     <div class="rooms" id="rooms"></div>
-    <div class="lgd"><span>목록 표시: ✓ 점검한 곳 · 하자 N = 저장한 하자 수</span></div>
+    
   </section>
 
   <section class="sec" id="camSec">
@@ -403,7 +408,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <script>
 'use strict';
 /* ============================================================ 설정 */
-const APP_VER='live-v1.3.4';
+const APP_VER='live-v1.3.5';
 const BUILD='20261016n';
 const TEAM_GAS='https://script.google.com/macros/s/AKfycbyIo86UrFvE5W82FdSiZTjwB6N1QOEIjm4DTzhU-lgmd-OiSeYE1ACPRATVd_dOBPBl/exec';
 /* 위치 두 줄 (폰 한 화면에 다 보이도록). 긴 이름은 단추에만 줄여 쓰고, 저장은 팀 앱과 같은 이름으로 한다 */
@@ -541,7 +546,7 @@ function drawRooms(){
   const dn=doneMap[curJob]||{},cnt={};
   items.forEach(i=>{if(i.job===curJob)cnt[i.room]=(cnt[i.room]||0)+1;});
   const opt=r=>'<option value="'+r+'"'+(r===room?' selected':'')+'>'+r+(cnt[r]?'  · 하자 '+cnt[r]:'')+((dn[r]||cnt[r])?'  ✓':'')+'</option>';
-  $('rooms').innerHTML='<select class="rsel" id="roomSel" onchange="pickRoom(this.value)" aria-label="위치">'+(room?'':'<option value="" selected disabled>위치를 골라 주세요</option>')+ROOM_ROWS.flat().map(opt).join('')+'</select>';
+  $('rooms').innerHTML='<select class="rsel" id="roomSel" onchange="pickRoom(this.value)" aria-label="위치">'+(room?'':'<option value="" selected disabled>위치를 골라 주세요</option>')+ROOM_ROWS.flat().map(opt).join('')+'</select><span class="rhint">✓점검 · 하자N</span>';
   $('rooms').classList.toggle('need',!room);
 }
 function pickRoom(r){if(!r)return;room=r;L.set('live_room',room);drawRooms();}
