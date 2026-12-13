@@ -90,6 +90,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g2);back
 .chip{font-size:11.5px;font-weight:700;border-radius:7px;padding:2px 7px;background:#f0f4f2;color:#3b4a42}
 .chip.w{background:var(--gl);color:var(--g)}
 .chip.sv-중대{background:var(--redl);color:var(--red)}.chip.sv-보통{background:var(--ambl);color:#b45309}.chip.sv-경미{background:#f0f4f2;color:var(--mu)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid #f5c07a;border-top-color:#b45309;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:5px}@keyframes sp{to{transform:rotate(360deg)}}
+.err-tip{font-size:12px;color:var(--red);background:var(--redl);border-radius:8px;padding:5px 7px;margin-top:5px}
 .wait-tip{font-size:12px;color:#b45309;background:var(--ambl);border-radius:8px;padding:5px 7px;margin-top:5px}
 .it .ac{display:flex;gap:6px;width:100%}
 .it .ac button{flex:1;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:800;color:var(--tx);display:flex;align-items:center;justify-content:center;gap:5px}
@@ -168,7 +170,7 @@ body.repmode #rep{display:block}
   </div>
   <div class="stats" id="stats"></div>
 </header>
-<div class="steps" id="steps"><div>① 찍기</div><div>② 제미나이</div><div>③ 가져오기</div><div>④ 보고서</div></div>
+<div class="steps" id="steps"><div>① 사진 찍기</div><div>② AI 자동 판정</div><div>③ 보고서</div></div>
 
 <div class="sec">
   <h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 21V5.5L12 2l8 3.5V21h-6v-5h-4v5zm4-11h2V8H8zm6 0h2V8h-2zm-6 4h2v-2H8zm6 0h2v-2h-2z"/></svg></span>점검 정보</h2>
@@ -195,7 +197,7 @@ body.repmode #rep{display:block}
 <div class="sec">
   <h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h3v3H4zm5 0h11v3H9zM4 10.5h3v3H4zm5 0h11v3H9zM4 16h3v3H4zm5 0h11v3H9z"/></svg></span>하자 목록<small id="cnt"></small></h2>
   <div class="tabs" id="tabs"></div>
-  <button class="btn line" id="batchB" onclick="shareBatch()" style="height:42px;margin-bottom:2px"></button>
+  <button class="btn line" id="batchB" onclick="runAll()" style="height:42px;margin-bottom:2px"></button>
   <div id="list"></div>
 </div>
 
@@ -262,7 +264,7 @@ let db,items=[];
 function dbOpen(){return new Promise((ok,no)=>{const r=indexedDB.open('frog_selfcheck',1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>{db=r.result;ok();};r.onerror=()=>no(r.error);});}
 function dbAll(){return new Promise(ok=>{const q=db.transaction('items').objectStore('items').getAll();q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([]);});}
 function mkUrl(x){x.url=URL.createObjectURL(x.img);x.purl=x.pack?URL.createObjectURL(x.pack):'';x.zurl=x.zoom?URL.createObjectURL(x.zoom):'';}
-function dbPut(it){const o=Object.assign({},it);delete o.url;delete o.zurl;delete o.purl;delete o._chips;db.transaction('items','readwrite').objectStore('items').put(o);}
+function dbPut(it){const o=Object.assign({},it);delete o.url;delete o.zurl;delete o.purl;delete o._chips;delete o._tried;db.transaction('items','readwrite').objectStore('items').put(o);}
 function dbDel(id){db.transaction('items','readwrite').objectStore('items').delete(id);}
 
 let toastT;
@@ -289,7 +291,7 @@ function mic(){
 }
 
 /* ---------- 사진 찍기 ---------- */
-/* 제미나이 앱은 공유로 사진 한 장만 받는 경우가 있어, 전체(왼쪽)+가운데 3배 확대(오른쪽)를 한 장으로 합친다 */
+/* AI가 한 번에 보도록 전체(왼쪽)+가운데 3배 확대(오른쪽)를 한 장으로 합친다 */
 function pack(c,z){
   const H=1100,bar=64,gap=14,w1=Math.round(c.width*H/c.height),w2=Math.round(z.width*H/z.height);
   const p=document.createElement('canvas');p.width=w1+gap+w2;p.height=H+bar;const g=p.getContext('2d');
@@ -326,7 +328,7 @@ function gotPhoto(inp){
   });
   (async()=>{for(const f of fs.slice(0,20))await one(f);
     $('memo').value='';render();
-    if(n)toast((n>1?n+'장을 ':'')+'저장했습니다. [제미나이로 분석]을 누르세요');
+    if(n){toast((n>1?n+'장을 ':'')+'저장했습니다. AI가 판정하고 있습니다');runAll();}
     if(bad)toast('사진 '+bad+'장을 읽지 못했습니다',true);
     if(fs.length>20)toast('한 번에 20장까지만 불러옵니다',true);
   })();
@@ -343,7 +345,7 @@ function doReset(){
   closeMo();render();scrollTo(0,0);toast('모두 지웠습니다');
 }
 
-/* ---------- 제미나이에 보낼 질문문 ---------- */
+/* ---------- AI에 보낼 질문문 ---------- */
 function typeOpts(w,s){const l=((WM[w]||{})[s]||[]).slice();return l.length?l:TYPES.split(',');}
 function buildPrompt(list){
   const n=list.length,rooms=[...new Set(list.map(x=>x.room))],nf=n;
@@ -357,8 +359,7 @@ function buildPrompt(list){
     rulesC(rooms)+
     '[판정기준] 국토부 「공동주택 하자의 조사, 보수비용 산정 및 하자판정기준」을 따릅니다. 조·항 번호는 적지 않습니다. 측정하지 않은 수치는 지어내지 않습니다. 문장은 ~합니다로 끝냅니다. 심각도: 경미(미관), 보통(기능 저하), 중대(안전·누수·구조).'+NL+
     '[답하는 방법] 설명 없이 아래 JSON 하나만 답합니다. 하자 건수('+n+'건)와 같은 길이의 배열이고, no는 하자 번호입니다.'+NL+
-    '[{"no":1,"defect":true,"label":"짧은 하자명","work":"공종","sub":"세부공종","type":"하자유형","severity":"경미|보통|중대","detail":"하자현상: ... / 판정근거: ... / 시정방법: ... / 비고: ..."}]'+NL+
-    '답 끝에 "복사" 단추를 눌러 앱으로 돌아가 [결과 가져오기]를 누르면 됩니다.';
+    '[{"no":1,"defect":true,"label":"짧은 하자명","work":"공종","sub":"세부공종","type":"하자유형","severity":"경미|보통|중대","detail":"하자현상: ... / 판정근거: ... / 시정방법: ... / 비고: ..."}]';
 }
 function rulesC(rooms){
   return '[창호 판단 규칙]'+NL+
@@ -373,54 +374,37 @@ function rulesC(rooms){
     '[헷갈리는 경우의 건설사 분류 — 같은 모습이면 이 분류를 씁니다]'+NL+CASES.map(c=>'- '+c).join(NL)+NL;
 }
 
-/* ---------- 제미나이로 보내기 (폰 공유 창) ---------- */
-function shareOne(id){const it=items.find(x=>x.id===id);if(it)guide([it]);}
-let pend=null;
-function guide(list){
-  shareList(list);return;/* 안내 창 없이 바로 공유 창 (12-13 사장님 지시) */
-  pend=list;
-  openMo('<h3>공유 창에서 <span style="color:var(--g)">Gemini</span>를 고르세요</h3><ol>'+
-    '<li>다음 화면 아래쪽 <b>앱 줄을 왼쪽으로 밀면</b> <b>Gemini</b>가 있습니다. (카카오톡·Gmail 아님)</li>'+
-    '<li>Gemini에 사진과 질문 글이 들어가면 <b>보내기</b>를 누릅니다. 글이 없으면 입력칸을 길게 눌러 <b>붙여넣기</b> 합니다.</li>'+
-    '<li>답이 나오면 답 아래 <b>복사</b> → 이 앱으로 돌아와 <b>[결과 가져오기]</b>.</li></ol>'+
-    '<div class="sm">Gemini가 목록에 없으면 Play 스토어에서 <b>Google Gemini</b> 앱을 설치해 주세요. 무료입니다.</div>'+
-    '<button class="btn" onclick="goShare()">공유 창 열기</button>'+
-    '<label style="display:flex;gap:6px;align-items:center;justify-content:center;font-size:13px;color:var(--mu);margin-top:10px"><input type="checkbox" id="noG" style="width:18px;height:18px;appearance:auto;-webkit-appearance:checkbox;padding:0"> 다음부터 이 안내 보지 않기</label>');
+/* ---------- AI 직접 분석 (청개구리 서버 → 구글 AI, 사진은 서버에 저장 안 함) ---------- */
+const AI_URL='https://script.google.com/macros/s/AKfycbyIo86UrFvE5W82FdSiZTjwB6N1QOEIjm4DTzhU-lgmd-OiSeYE1ACPRATVd_dOBPBl/exec';
+function devId(){let d=localStorage.getItem('sc_dev');if(!d){d=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('sc_dev',d);}return d;}
+const b64=bl=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(bl);});
+const ERR={bad_pin:'AI 서버를 준비하고 있습니다. 잠시 뒤 다시 해 주세요',no_pin:'AI 서버를 준비하고 있습니다',bad_action:'AI 서버를 준비하고 있습니다'};
+let running=false,stopAll=false;
+async function aiOne(x){
+  x.state='wait';x.err='';render();
+  try{
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),70000);
+    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'text/plain'},signal:ctl.signal,
+      body:JSON.stringify({a:'selfAi',dev:devId(),prompt:buildPrompt([x]),images:[{mimeType:'image/jpeg',data:await b64(x.pack||x.img)}]})});
+    clearTimeout(tm);
+    const j=await r.json();
+    if(!j.ok){x.state='new';x.err=j.message||ERR[j.error]||'AI 판정에 실패했습니다';if(/limit|off|bad_pin|no_pin|bad_action/.test(j.error||''))stopAll=true;}
+    else applyRes(x,j.text);
+  }catch(e){x.state='new';x.err=e.name==='AbortError'?'응답이 늦어 멈췄습니다. 다시 해 주세요':'인터넷 연결을 확인해 주세요';}
+  if(items.indexOf(x)<0)return;   /* 판정 중에 지웠거나 초기화한 하자는 다시 저장하지 않음 */
+  dbPut(x);render();
 }
-function goShare(){if($('noG')&&$('noG').checked)localStorage.setItem('sc_guided','1');const l=pend;pend=null;closeMo();if(l)shareList(l);}
-function shareBatch(){
-  const l=items.filter(x=>x.state==='new').slice(0,10);
-  if(!l.length){toast('분석 전 사진이 없습니다',true);return;}
-  guide(l);
+async function runAll(){
+  if(running)return;running=true;stopAll=false;
+  try{
+    for(;;){const x=items.find(i=>i.state==='new'&&!i._tried);if(!x||stopAll)break;x._tried=1;await aiOne(x);}
+  }finally{running=false;items.forEach(i=>delete i._tried);render();}
+  const bad=items.filter(i=>i.state==='new'&&i.err);
+  if(bad.length)toast(bad[bad.length-1].err,true,5000);
 }
-function shareList(list){
-  const prompt=buildPrompt(list);
-  const files=list.map((x,i)=>new File([x.pack||x.img],'하자'+(i+1)+'.jpg',{type:'image/jpeg'}));
-  try{navigator.clipboard&&navigator.clipboard.writeText(prompt).catch(()=>{});}catch(e){}
-  const batch=Date.now();
-  const mark=()=>{list.forEach((x,i)=>{x.state='wait';x.batch=batch;x.ord=i+1;dbPut(x);});render();};
-  if(navigator.canShare&&navigator.canShare({files})){
-    navigator.share({files,text:prompt}).then(()=>{mark();toast('제미나이에서 답을 복사한 뒤 [결과 가져오기]를 누르세요',false,5000);})
-      .catch(e=>{if(e&&e.name==='AbortError')return;mark();noShare(list,prompt);});
-  }else{mark();noShare(list,prompt);}
-}
-function noShare(list,prompt){
-  openMo('<h3>제미나이로 직접 보내기</h3><p>이 기기는 사진 공유 창을 열 수 없습니다. 아래 순서로 해 주세요.</p><ol>'+
-    '<li>제미나이를 엽니다(앱 또는 gemini.google.com).</li><li>아래 사진을 저장해 모두 올립니다.</li><li>질문문을 붙여 넣고 보냅니다. (이미 복사돼 있습니다)</li><li>답을 복사해 와서 [결과 가져오기]를 누릅니다.</li></ol>'+
-    list.map((x,i)=>'<a class="btn gray mt" download="하자'+(i+1)+'.jpg" href="'+(x.purl||x.url)+'">하자'+(i+1)+'.jpg 저장</a>').join('')+
-    '<textarea class="mt" rows="5" readonly onclick="this.select()">'+esc(prompt)+'</textarea><button class="btn mt" onclick="closeMo()">닫기</button>');
-}
+function reAi(id){const x=items.find(i=>i.id===id);if(!x||x.state==='wait')return;x.state='new';x.err='';dbPut(x);runAll();}
 
-/* ---------- 결과 가져오기 ---------- */
-function pull(batch){
-  const go=t=>applyText(batch,t);
-  if(navigator.clipboard&&navigator.clipboard.readText){
-    navigator.clipboard.readText().then(t=>{if(t&&t.trim())go(t);else pasteBox(batch);}).catch(()=>pasteBox(batch));
-  }else pasteBox(batch);
-}
-function pasteBox(batch){
-  openMo('<h3>제미나이 답 붙여넣기</h3><p>제미나이 답을 복사한 뒤 아래 칸을 길게 눌러 붙여 넣으세요.</p><textarea id="pasteT" rows="8"></textarea><button class="btn mt" onclick="applyText('+batch+',$(\'pasteT\').value)">적용하기</button><button class="btn gray mt" onclick="closeMo()">닫기</button>');
-}
+/* ---------- AI 답 넣기 ---------- */
 function parseAns(t){
   t=String(t||'').replace(/```(json)?/g,'');
   const a=t.indexOf('['),b=t.lastIndexOf(']');
@@ -444,24 +428,14 @@ function fixCls(r){
   const sv=['경미','보통','중대'].indexOf(r.severity)>=0?r.severity:'보통';
   return {work:w,sub:w?s:'',type:ty,severity:sv,chk};
 }
-function applyText(batch,t){
-  if(String(t).indexOf(MARK)>=0){toast('아직 제미나이 답이 아니라 질문문이 복사돼 있습니다. 제미나이 답의 [복사]를 눌러 주세요',true,5000);pasteBox(batch);return;}
-  const list=items.filter(x=>x.batch===batch).sort((a,b)=>a.ord-b.ord);
-  if(!list.length){closeMo();return;}
-  const arr=parseAns(t);
-  if(!arr){
-    if(list.length===1&&String(t).trim().length>20){const x=list[0];Object.assign(x,{state:'done',chk:true,work:'',sub:'',type:'',severity:'보통',label:'확인 필요',detail:String(t).trim()});dbPut(x);closeMo();render();toast('형식이 달라 소견만 넣었습니다. 공종·유형을 골라 주세요',true,5000);return;}
-    toast('제미나이 답을 읽지 못했습니다. 답 전체를 복사해 주세요',true,5000);pasteBox(batch);return;
+function applyRes(x,t){
+  const arr=parseAns(t),r=arr&&arr[0];
+  if(!r){
+    if(String(t).trim().length>20){Object.assign(x,{state:'done',chk:true,nodef:false,work:'',sub:'',type:'',severity:'보통',label:'확인 필요',detail:String(t).trim()});return;}
+    x.state='new';x.err='AI 답을 읽지 못했습니다. 다시 해 주세요';return;
   }
-  let got=0;
-  list.forEach((x,i)=>{
-    const r=arr.find(a=>+a.no===x.ord)||arr[i];if(!r)return;got++;
-    if(r.defect===false){Object.assign(x,{state:'done',chk:false,nodef:true,work:'',sub:'',type:'',severity:'',label:'하자 안 보임',detail:String(r.detail||'사진에서 하자가 보이지 않는다고 판정했습니다. 다시 가까이 찍어 보세요.')});}
-    else{const c=fixCls(r);Object.assign(x,c,{state:'done',nodef:false,label:String(r.label||''),detail:String(r.detail||'').replace(/ \/ (판정근거|시정방법|비고|심각도):/g,'\n$1:')});}
-    dbPut(x);
-  });
-  closeMo();render();
-  toast(got?'결과 '+got+'건을 넣었습니다':'맞는 결과가 없습니다',!got);
+  if(r.defect===false){Object.assign(x,{state:'done',chk:false,nodef:true,work:'',sub:'',type:'',severity:'',label:'하자 안 보임',detail:String(r.detail||'사진에서 하자가 보이지 않는다고 판정했습니다. 다시 가까이 찍어 보세요.')});}
+  else{const c=fixCls(r);Object.assign(x,c,{state:'done',nodef:false,label:String(r.label||''),detail:String(r.detail||'').replace(/ \/ (판정근거|시정방법|비고|심각도):/g,'\n$1:')});}
 }
 
 /* ---------- 분류 직접 고치기 ---------- */
@@ -489,19 +463,18 @@ const IC={pin:'<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 
 const isWin=x=>x.work==='PL창호공사'||x.work==='루버창호공사'||x.work==='유리공사';
 const grp=x=>x.state==='new'?'new':x.state==='wait'?'wait':x.chk?'chk':'done';
 function setTab(t){tab=t;render();}
-function stTag(x){const g=grp(x);return '<span class="st '+g+'">'+({new:'분석 전',wait:'답 기다림',chk:'확인 필요',done:x.nodef?'하자 안 보임':'완료'})[g]+'</span>';}
+function stTag(x){const g=grp(x);return '<span class="st '+g+'">'+({new:x.err?'분석 안 됨':'분석 대기',wait:'판정 중',chk:'확인 필요',done:x.nodef?'하자 안 보임':'완료'})[g]+'</span>';}
 function render(){
   const n=items.length,nNew=items.filter(x=>x.state==='new').length,nWait=items.filter(x=>x.state==='wait').length,
     nDone=items.filter(x=>x.state==='done').length,nWin=items.filter(x=>x.state==='done'&&!x.nodef&&isWin(x)).length;
   $('stats').innerHTML=[[n,'하자'],[nNew+nWait,'분석 대기'],[nDone,'판정 완료'],[nWin,'창호 하자']].map(a=>'<div><b>'+a[0]+'</b><span>'+a[1]+'</span></div>').join('');
-  const st=$('steps').children,lvl=!n?0:nNew?1:nWait?2:3;
+  const st=$('steps').children,lvl=!n?0:(nNew||nWait)?1:2;
   [...st].forEach((e,i)=>e.className=i<lvl?'ok':i===lvl?'on':'');
   $('cnt').textContent=n?'총 '+n+'건':'';
   $('tabs').style.display=n?'':'none';
   $('tabs').innerHTML=[['all','전체',n],['todo','분석 전',nNew+nWait],['done','완료',nDone]].map(a=>'<button class="'+(tab===a[0]?'on':'')+'" onclick="setTab(\''+a[0]+'\')">'+a[1]+' '+a[2]+'</button>').join('');
-  $('batchB').style.display=nNew>1?'':'none';
-  const bn=Math.min(nNew,10);
-  $('batchB').innerHTML=IC.spark+'분석 전 '+bn+'건 한꺼번에 제미나이로';
+  $('batchB').style.display=nNew&&!running?'':'none';
+  $('batchB').innerHTML=IC.spark+'분석 안 된 '+nNew+'건 AI 판정하기';
   if(!n){$('list').innerHTML='';return;}
   const show=items.map((x,i)=>[x,i]).filter(([x])=>tab==='all'||(tab==='todo'?x.state!=='done':x.state==='done'));
   if(!show.length){$('list').innerHTML='<div class="empty">이 목록에는 하자가 없습니다</div>';return;}
@@ -517,15 +490,15 @@ function render(){
         '<select onchange="setCls('+x.id+',\'sub\',this.value)"'+(w?'':' disabled')+'>'+opt(ws,x.sub)+'</select>'+
         '<select onchange="setCls('+x.id+',\'type\',this.value)"'+(w?'':' disabled')+'>'+(x.type?'':'<option selected disabled>유형</option>')+opt(w?typeOpts(w,x.sub):[],x.type)+'</select>'+
         '<select onchange="setCls('+x.id+',\'severity\',this.value)">'+opt(['경미','보통','중대'],x.severity)+'</select></div></details>';
-      ac='<button onclick="shareOne('+x.id+')">'+IC.re+'다시 분석</button>';
+      ac='<button onclick="reAi('+x.id+')">'+IC.re+'다시 분석</button>';
     }else if(x.state==='done'){
       body='<details><summary>소견 보기</summary><div class="det">'+esc(x.detail)+'</div></details>';
-      ac='<button onclick="shareOne('+x.id+')">'+IC.re+'다시 분석</button>';
+      ac='<button onclick="reAi('+x.id+')">'+IC.re+'다시 분석</button>';
     }else if(x.state==='wait'){
-      body='<div class="wait-tip">Gemini 입력칸을 누르고 키보드 위 <b>[청개구리 셀프점검 질문…]</b>을 눌러 붙여넣고 보내세요. 답이 나오면 <b>복사</b> → [결과 가져오기]</div>';
-      ac='<button onclick="shareOne('+x.id+')">'+IC.re+'다시 보내기</button><button class="p" onclick="pull('+x.batch+')">'+IC.dl+'결과 가져오기</button>';
+      body='<div class="wait-tip"><span class="spin"></span>AI가 사진을 보고 판정하고 있습니다 (5~10초)</div>';
     }else{
-      ac='<button class="p" onclick="shareOne('+x.id+')">'+IC.spark+'제미나이로 분석</button>';
+      body=x.err?'<div class="err-tip">'+esc(x.err)+'</div>':'<div class="wait-tip">차례가 되면 AI가 판정합니다</div>';
+      ac='<button class="p" onclick="reAi('+x.id+')">'+IC.spark+'AI 판정</button>';
     }
     return '<div class="it s-'+grp(x)+'"><div class="th"><img src="'+(x.zurl||x.url)+'" alt="">'+(x.zurl?'<img class="mini" src="'+x.url+'" alt=""><span class="zx">3배</span>':'')+'<span class="no">'+(i+1)+'</span></div><div class="bd">'+
       '<div class="t1"><span class="rm">'+IC.pin+esc(x.room)+'</span>'+stTag(x)+'</div>'+
@@ -538,8 +511,8 @@ function render(){
 
 /* ---------- 사용법 ---------- */
 function howTo(){
-  openMo('<h3>사용법</h3><ol><li>위치를 고르고 <b>[사진 찍기]</b>로 하자를 찍습니다.</li><li><b>[제미나이로 분석]</b>을 누르고 공유 창에서 <b>Gemini</b>를 고릅니다.</li><li>Gemini 입력칸을 누르면 키보드 위에 <b>[청개구리 셀프점검 질문…]</b>이 보입니다. 그것을 눌러 붙여넣고 <b>보내기(↑)</b>를 누릅니다.</li><li>제미나이 답 아래 <b>복사</b> 단추를 누릅니다.</li><li>이 화면으로 돌아와 <b>[결과 가져오기]</b>를 누르면 공종·유형·소견이 채워집니다.</li><li>다 찍었으면 아래 <b>[보고서 · PDF 저장]</b>을 누릅니다.</li></ol>'+
-  '<div class="sm">사진과 결과는 이 폰에만 저장됩니다. 제미나이로 보낸 사진은 구글 정책에 따라 처리됩니다. AI 판정은 참고용이며 공식 하자 판정이 아닙니다.</div><button class="btn" onclick="closeMo()">닫기</button>');
+  openMo('<h3>사용법</h3><ol><li>위치를 고르고 <b>[사진 찍기]</b>로 하자를 찍습니다. 하자가 가운데에 크게 나오게 찍어 주세요.</li><li>찍으면 <b>AI가 자동으로 판정</b>해 공종·유형·심각도·소견을 채웁니다. 따로 누를 것이 없습니다.</li><li>분류가 틀리면 <b>[소견 보기 · 분류 고치기]</b>에서 직접 고릅니다.</li><li>다 찍었으면 아래 <b>[보고서 · PDF 저장]</b>을 누릅니다.</li></ol>'+
+  '<div class="sm">사진과 결과는 이 폰에 저장됩니다. 판정할 때만 사진을 구글 AI(Gemini)로 보내며, 청개구리샤시 서버에는 남기지 않습니다. AI 판정은 참고용이며 공식 하자 판정이 아닙니다.</div><button class="btn" onclick="closeMo()">닫기</button>');
 }
 
 /* ---------- 보고서 ---------- */
@@ -555,7 +528,7 @@ function openRep(){
     '<table><tr><th style="width:26px">#</th><th>위치 · 사진</th><th>분류</th><th>소견</th></tr>'+
     items.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.room)+'<img src="'+x.url+'">'+(x.zurl?'<img src="'+x.zurl+'"><span style="font-size:11px;color:var(--mu)">가운데 3배 확대</span><br>':'')+(x.memo?'메모: '+esc(x.memo):'')+'</td><td>'+
       (x.state==='done'?(x.nodef?'하자 안 보임':([x.work,x.sub,x.type].filter(Boolean).map(esc).join('<br>')||'확인 필요')+(x.severity?'<br>심각도: '+x.severity:'')):'분석 전')+'</td><td class="det">'+esc(x.state==='done'?x.detail:'')+'</td></tr>').join('')+
-    '</table><div class="note">AI(제미나이) 판정은 참고용이며 공식 하자 판정이 아닙니다. 하자 접수 전 현장에서 다시 확인해 주세요.</div>'+
+    '</table><div class="note">AI 판정은 참고용이며 공식 하자 판정이 아닙니다. 하자 접수 전 현장에서 다시 확인해 주세요.</div>'+
     '<div class="cta">'+(win?'창호 하자 <b>'+win+'건</b>이 있습니다. ':'')+'창호(샤시) 하자는 <b>청개구리샤시</b>가 무료로 상담해 드립니다. <b>☎ 010-2322-0949</b></div>';
   document.body.classList.add('repmode');scrollTo(0,0);
 }
@@ -563,7 +536,7 @@ function closeRep(){document.body.classList.remove('repmode');}
 
 /* ---------- 시작 ---------- */
 loadInfo();
-dbOpen().then(dbAll).then(l=>{items=l.sort((a,b)=>a.t-b.t);items.forEach(mkUrl);render();}).catch(()=>{render();toast('이 브라우저는 사진 저장을 지원하지 않습니다',true);});
+dbOpen().then(dbAll).then(l=>{items=l.sort((a,b)=>a.t-b.t);items.forEach(x=>{mkUrl(x);if(x.state==='wait')x.state='new';});render();if(items.some(x=>x.state==='new'&&!x.err))runAll();}).catch(()=>{render();toast('이 브라우저는 사진 저장을 지원하지 않습니다',true);});
 </script>
 </body>
 </html>
