@@ -363,7 +363,7 @@ function rulesC(rooms){
 function shareOne(id){const it=items.find(x=>x.id===id);if(it)guide([it]);}
 let pend=null;
 function guide(list){
-  if(localStorage.getItem('sc_guided')==='1'||!(navigator.canShare)){shareList(list);return;}
+  shareList(list);return;/* 안내 창 없이 바로 공유 창 (12-13 사장님 지시) */
   pend=list;
   openMo('<h3>공유 창에서 <span style="color:var(--g)">Gemini</span>를 고르세요</h3><ol>'+
     '<li>다음 화면 아래쪽 <b>앱 줄을 왼쪽으로 밀면</b> <b>Gemini</b>가 있습니다. (카카오톡·Gmail 아님)</li>'+
