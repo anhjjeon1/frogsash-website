@@ -449,7 +449,7 @@ function render(){
   $('tabs').innerHTML=[['all','전체',n],['todo','분석 전',nNew+nWait],['done','완료',nDone]].map(a=>'<button class="'+(tab===a[0]?'on':'')+'" onclick="setTab(\''+a[0]+'\')">'+a[1]+' '+a[2]+'</button>').join('');
   $('batchB').style.display=nNew>1?'':'none';
   $('batchB').innerHTML=IC.spark+'분석 전 '+Math.min(nNew,10)+'장 한꺼번에 제미나이로';
-  if(!n){$('list').innerHTML='<div class="empty">'+IC.cam+'위치를 고르고 첫 하자를 찍어 보세요</div>';return;}
+  if(!n){$('list').innerHTML='';return;}
   const show=items.map((x,i)=>[x,i]).filter(([x])=>tab==='all'||(tab==='todo'?x.state!=='done':x.state==='done'));
   if(!show.length){$('list').innerHTML='<div class="empty">이 목록에는 하자가 없습니다</div>';return;}
   $('list').innerHTML=show.map(([x,i])=>{
