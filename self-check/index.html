@@ -95,6 +95,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g2);back
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .chip{font-size:11.5px;font-weight:700;border-radius:7px;padding:2px 7px;background:#f0f4f2;color:#3b4a42}
 .chip.w{background:var(--gl);color:var(--g)}
+.jg{margin-top:6px;border-radius:9px;padding:6px 8px;font-size:12.5px;line-height:1.45}
+.jg b{display:block;font-size:13px}
+.jg span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--tx)}
+.jg.hi{background:var(--redl)}.jg.hi b{color:var(--red)}
+.jg.mid{background:var(--ambl)}.jg.mid b{color:#b45309}
+.jg.lo{background:#eef2f0}.jg.lo b{color:var(--mu)}
 .chip.sv-중대{background:var(--redl);color:var(--red)}.chip.sv-보통{background:var(--ambl);color:#b45309}.chip.sv-경미{background:#f0f4f2;color:var(--mu)}
 .spin{display:inline-block;width:13px;height:13px;border:2px solid #f5c07a;border-top-color:#b45309;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:5px}@keyframes sp{to{transform:rotate(360deg)}}
 .err-tip{font-size:12px;color:var(--red);background:var(--redl);border-radius:8px;padding:5px 7px;margin-top:5px}
@@ -163,6 +169,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g2);back
 #rep .rph img{width:100%;height:190px;object-fit:cover;border-radius:6px;display:block}
 #rep .rph figcaption{position:absolute;left:5px;bottom:5px;background:#0f7a3d;color:#fff;font-size:11px;font-weight:800;border-radius:5px;padding:2px 7px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #rep .rph figcaption.z{background:#d97706}
+#rep .rj{white-space:normal;border-radius:6px;padding:4px 7px;margin-bottom:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#rep .rj.hi{background:#fde8e8}#rep .rj.hi b{color:#c62828}
+#rep .rj.mid{background:#fdf0dc}#rep .rj.mid b{color:#b45309}
+#rep .rj.lo{background:#eef2f0}#rep .rj.lo b{color:#55635b}
 #rep tbody.rg{break-inside:avoid;page-break-inside:avoid}
 #rep .det{white-space:pre-wrap;line-height:1.5}
 #rep .note{font-size:12px;color:var(--mu);margin-top:10px}
@@ -367,13 +377,14 @@ function buildPrompt(list){
     (n>1?'사진은 첨부 순서대로 하자 1번부터 '+n+'번입니다. ':'')+'왼쪽·오른쪽 두 칸으로 된 사진은 한 하자의 사진입니다: 왼쪽=전체 사진(빨간 네모가 확대한 곳), 오른쪽=가운데를 3배 확대한 사진. 전체 사진으로 위치·부재를, 확대 사진으로 하자 모양을 봅니다.'+NL+
     (n>1?'하자마다 따로 판단하고 다른 하자의 사진 내용을 섞지 않습니다.'+NL:'')+
     list.map((x,i)=>'[하자 '+(i+1)+'] 위치: '+x.room+(x.pack?' / 사진: 전체+3배 확대 한 장':'')+(x.memo?' / 입주자 메모: '+x.memo:'')).join(NL)+NL+
-    '[할 일] 하자 번호마다 가장 뚜렷한 하자 한 가지를 골라 공종·세부공종·하자유형·심각도·소견을 씁니다. 하자가 보이지 않으면 defect를 false로 합니다.'+NL+
+    '[할 일] 하자 번호마다 가장 뚜렷한 하자 한 가지를 골라 공종·세부공종·하자유형·심각도·하자 해당 여부·소견을 씁니다. 하자가 보이지 않으면 defect를 false로 합니다.'+NL+
     '[공종·세부공종 — 반드시 이 이름 중에서 고릅니다] '+Object.keys(WM).map(w=>w+'('+Object.keys(WM[w]).join(',')+')').join('; ')+NL+
     '[하자유형 — 반드시 이 중에서 고릅니다] '+TYPES+NL+
     rulesC(rooms)+
     '[판정기준] 국토부 「공동주택 하자의 조사, 보수비용 산정 및 하자판정기준」을 따릅니다. 조·항 번호는 적지 않습니다. 측정하지 않은 수치는 지어내지 않습니다. 모든 문장은 "~합니다/~입니다/~있습니다" 같은 존댓말로 끝냅니다. "~함", "~임", "~됨", "~있음" 같은 줄임 끝말은 쓰지 않습니다. 심각도: 경미(미관), 보통(기능 저하), 중대(안전·누수·구조).'+NL+
+    '[하자 해당 여부] 입주자가 건설사에 하자로 접수할 수 있는지 판단해 judge에 "높음"(시공·자재 불량으로 보여 하자에 해당할 가능성이 높음), "확인 필요"(사용 중 생긴 손상인지, 마감 방식 등 현장 확인이 필요함), "낮음"(정상 범위이거나 하자로 보기 어려움) 중 하나를 씁니다. why에는 그렇게 본 이유를 1~2문장으로 씁니다. "확인 필요"면 무엇을 확인할지 적습니다. 법적 판정처럼 단정하지 말고 "가능성이 높습니다"처럼 씁니다.'+NL+
     '[답하는 방법] 설명 없이 아래 JSON 하나만 답합니다. 하자 건수('+n+'건)와 같은 길이의 배열이고, no는 하자 번호입니다.'+NL+
-    '[{"no":1,"defect":true,"label":"짧은 하자명","work":"공종","sub":"세부공종","type":"하자유형","severity":"경미|보통|중대","detail":"하자현상: ... / 판정근거: ... / 시정방법: ... / 비고: ..."}]';
+    '[{"no":1,"defect":true,"label":"짧은 하자명","work":"공종","sub":"세부공종","type":"하자유형","severity":"경미|보통|중대","judge":"높음|확인 필요|낮음","why":"하자 해당 여부의 이유 1~2문장","detail":"하자현상: ... / 판정근거: ... / 시정방법: ... / 비고: ..."}]';
 }
 function rulesC(rooms){
   return '[창호 판단 규칙] 아래 규칙은 하자가 창호·문·가구의 프레임이나 표면 마감에 있을 때만 씁니다. 전기·타일·설비·벽지 같은 다른 하자에는 쓰지 않고, "마감 방식(랩핑/도장)" 비고도 적지 않습니다.'+NL+
@@ -457,6 +468,8 @@ function polite(t){
     .replace(new RegExp('(합|입|됩|습|집|깁)니다(?=[ \\t]*(\\n|$))','g'),'$1니다.')
     .replace(/니다\.\./g,'니다.');
 }
+function judgeOf(j){j=String(j||'');return /높/.test(j)?'높음':/낮|아니|않/.test(j)?'낮음':'확인 필요';}
+const JG={'높음':['hi','하자 가능성 높음'],'확인 필요':['mid','하자 여부 확인 필요'],'낮음':['lo','하자 가능성 낮음']};
 const FIN_WORK=/창호|목공|가구|도장|문|금속|^$/;
 function applyRes(x,t){
   const arr=parseAns(t),r=arr&&arr[0];
@@ -468,7 +481,7 @@ function applyRes(x,t){
   else{const c=fixCls(r);let d=String(r.detail||'').replace(/ \/ (판정근거|시정방법|비고|심각도):/g,'\n$1:');
     /* 창호·문·가구·도장이 아닌 하자에는 랩핑/도장 비고를 뺀다 */
     if(!FIN_WORK.test(c.work))d=d.replace(/[ \t]*마감 방식\s*\(?랩핑\s*\/\s*도장\)?[^\n.]*\.?/g,'').replace(/\n비고:[ \t]*(?=\n|$)/g,'').trim();
-    Object.assign(x,c,{state:'done',nodef:false,label:String(r.label||''),detail:polite(d)});}
+    Object.assign(x,c,{state:'done',nodef:false,label:String(r.label||''),judge:judgeOf(r.judge),why:r.why?polite(String(r.why)):'',detail:polite(d)});}
 }
 
 /* ---------- 분류 직접 고치기 ---------- */
@@ -517,6 +530,7 @@ function render(){
       const w=x.work,ws=w?Object.keys(WM[w]):[];
       let chips='<div class="chips">'+(w?'<span class="chip w">'+esc(w.replace(/공사$/,''))+'</span>':'')+(x.sub&&x.sub!==w.replace(/공사$/,'')?'<span class="chip">'+esc(x.sub)+'</span>':'')+
         '<span class="chip">'+esc(x.type||'유형 확인 필요')+'</span>'+(x.severity?'<span class="chip sv-'+x.severity+'">'+x.severity+'</span>':'')+'</div>';
+      if(x.judge)chips='<div class="jg '+JG[x.judge][0]+'"><b>'+JG[x.judge][1]+'</b>'+(x.why?'<span>'+esc(x.why)+'</span>':'')+'</div>'+chips;
       x._chips=chips;
       body='<details><summary>소견 보기 · 분류 고치기</summary><div class="det">'+esc(x.detail)+'</div><div class="edit"><span class="lab">분류가 틀리면 직접 고르세요</span>'+
         '<select onchange="setCls('+x.id+',\'work\',this.value)">'+(w?'':'<option selected disabled>공종</option>')+opt(Object.keys(WM),w)+'</select>'+
@@ -568,7 +582,7 @@ function openRep(){
     '<div class="sum">'+[[items.length,'하자'],[done.length,'판정 완료'],[win,'창호 하자'],[big,'중대']].map(a=>'<div><b>'+a[0]+'</b>'+a[1]+'</div>').join('')+'</div>'+
     '<table><thead><tr><th style="width:26px">#</th><th style="width:19%">위치</th><th>분류</th><th>소견</th></tr></thead>'+
     items.map((x,i)=>'<tbody class="rg"><tr><td rowspan="2">'+(i+1)+'</td><td colspan="3" class="rph"><figure><img src="'+x.url+'"><figcaption>전체</figcaption></figure>'+(x.zurl?'<figure><img src="'+x.zurl+'"><figcaption class="z">가운데 3배 확대</figcaption></figure>':'')+'</td></tr><tr><td>'+esc(x.room)+(x.memo?'<br><span style="font-size:11.5px;color:var(--mu)">메모: '+esc(x.memo)+'</span>':'')+'</td><td>'+
-      (x.state==='done'?(x.nodef?'하자 안 보임':([x.work,x.sub,x.type].filter(Boolean).map(esc).join('<br>')||'확인 필요')+(x.severity?'<br>심각도: '+x.severity:'')):'분석 전')+'</td><td class="det">'+esc(x.state==='done'?x.detail:'')+'</td></tr></tbody>').join('')+
+      (x.state==='done'?(x.nodef?'하자 안 보임':([x.work,x.sub,x.type].filter(Boolean).map(esc).join('<br>')||'확인 필요')+(x.severity?'<br>심각도: '+x.severity:'')):'분석 전')+'</td><td class="det">'+(x.state==='done'&&!x.nodef&&x.judge?'<div class="rj '+JG[x.judge][0]+'"><b>하자 해당 여부: '+JG[x.judge][1].replace('하자 ','')+'</b>'+(x.why?' — '+esc(x.why):'')+'</div>':'')+esc(x.state==='done'?x.detail:'')+'</td></tr></tbody>').join('')+
     '</table><div class="note">AI 판정은 참고용이며 공식 하자 판정이 아닙니다. 하자 접수 전 현장에서 다시 확인해 주세요.</div>'+
     '<div class="cta">'+(win?'창호 하자 <b>'+win+'건</b>이 있습니다. ':'')+'창호(샤시) 하자는 <b>청개구리샤시</b>가 무료로 상담해 드립니다. <b>☎ 010-2322-0949</b></div>';
   document.body.classList.add('repmode');scrollTo(0,0);
